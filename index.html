@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Refrigerant Leak Detection System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a2a3a, #0d1b2a);
+            color: #e0e0e0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #4facfe, #00f2fe);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #a0a0a0;
+        }
+        
+        .animation-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        
+        .sight-glass-container {
+            flex: 1;
+            min-width: 300px;
+            background: rgba(30, 40, 50, 0.7);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .sight-glass {
+            width: 200px;
+            height: 400px;
+            background: rgba(20, 30, 40, 0.8);
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+            border: 3px solid #3a506b;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.5);
+            margin-bottom: 20px;
+        }
+        
+        .liquid {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background: linear-gradient(to top, #1e90ff, #00bfff);
+            border-radius: 0 0 17px 17px;
+            transition: height 2s ease;
+        }
+        
+        .bubbles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .bubble {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            animation: bubble-rise linear infinite;
+        }
+        
+        .sensor {
+            position: absolute;
+            width: 30px;
+            height: 10px;
+            background: #ff4757;
+            border-radius: 5px;
+            top: 50%;
+            left: -35px;
+            box-shadow: 0 0 10px #ff4757;
+        }
+        
+        .sensor-beam {
+            position: absolute;
+            width: 200px;
+            height: 2px;
+            background: rgba(255, 71, 87, 0.5);
+            top: 55%;
+            left: 0;
+            box-shadow: 0 0 5px rgba(255, 71, 87, 0.7);
+            transform-origin: left;
+            transform: scaleX(0);
+            transition: transform 0.5s ease;
+        }
+        
+        .status-panel {
+            flex: 1;
+            min-width: 300px;
+            background: rgba(30, 40, 50, 0.7);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .status-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #3a506b;
+        }
+        
+        .status-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        
+        .status-indicator {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            background: #2ed573;
+            color: #000;
+        }
+        
+        .status-indicator.alert {
+            background: #ff4757;
+            animation: pulse 1.5s infinite;
+        }
+        
+        .sensor-data {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .data-item {
+            background: rgba(20, 30, 40, 0.8);
+            padding: 15px;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .data-label {
+            font-size: 0.9rem;
+            color: #a0a0a0;
+            margin-bottom: 5px;
+        }
+        
+        .data-value {
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+        
+        .system-details {
+            background: rgba(20, 30, 40, 0.8);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .system-details.active {
+            display: block;
+        }
+        
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .detail-item {
+            margin-bottom: 10px;
+        }
+        
+        .detail-label {
+            font-weight: bold;
+            color: #4facfe;
+            margin-bottom: 3px;
+        }
+        
+        .detail-value {
+            color: #e0e0e0;
+        }
+        
+        .good-status {
+            color: #2ed573;
+            font-weight: bold;
+        }
+        
+        .optimal-status {
+            color: #00ffaa;
+            font-weight: bold;
+        }
+        
+        .degraded-status {
+            color: #ff4757;
+            font-weight: bold;
+        }
+        
+        .diagnosis-section {
+            background: rgba(20, 30, 40, 0.8);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .diagnosis-section.active {
+            display: block;
+        }
+        
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #4facfe;
+            border-bottom: 1px solid #3a506b;
+            padding-bottom: 5px;
+        }
+        
+        .section-spacing {
+            margin-top: 25px;
+        }
+        
+        .subsection-spacing {
+            margin-top: 15px;
+        }
+        
+        .evidence-list, .actions-list {
+            padding-left: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .evidence-list li, .actions-list li {
+            margin-bottom: 8px;
+        }
+        
+        .alert-log {
+            background: rgba(20, 30, 40, 0.8);
+            padding: 15px;
+            border-radius: 10px;
+            flex-grow: 1;
+            overflow-y: auto;
+            max-height: 200px;
+        }
+        
+        .log-entry {
+            padding: 8px 0;
+            border-bottom: 1px solid #2a3a4a;
+            font-size: 0.9rem;
+        }
+        
+        .log-time {
+            color: #a0a0a0;
+            font-size: 0.8rem;
+        }
+        
+        .log-message {
+            margin-top: 3px;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(90deg, #4facfe, #00f2fe);
+            color: #0d1b2a;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        button:active {
+            transform: translateY(1px);
+        }
+        
+        .leak-animation {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #ff4757;
+            border-radius: 50%;
+            opacity: 0;
+            box-shadow: 0 0 15px #ff4757;
+        }
+        
+        @keyframes bubble-rise {
+            from {
+                transform: translateY(100%);
+                opacity: 0.7;
+            }
+            to {
+                transform: translateY(-100%);
+                opacity: 0;
+            }
+        }
+        
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(255, 71, 87, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(255, 71, 87, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(255, 71, 87, 0);
+            }
+        }
+        
+        @keyframes leak {
+            0% {
+                transform: scale(0.5);
+                opacity: 0.8;
+            }
+            50% {
+                transform: scale(1.2);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1.5);
+                opacity: 0;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .animation-container {
+                flex-direction: column;
+            }
+            
+            .sight-glass-container, .status-panel {
+                width: 100%;
+            }
+            
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Refrigerant Leak Detection System</h1>
+            <p class="subtitle">Optical Sensor Monitoring with IoT Integration</p>
+        </header>
+        
+        <div class="animation-container">
+            <div class="sight-glass-container">
+                <div class="sight-glass">
+                    <div class="liquid" id="liquid"></div>
+                    <div class="bubbles" id="bubbles"></div>
+                    <div class="sensor"></div>
+                    <div class="sensor-beam" id="sensorBeam"></div>
+                    <div class="leak-animation" id="leakAnimation"></div>
+                </div>
+                <h3>Liquid Sight Glass</h3>
+                <p id="sightGlassStatus">CLEAR - No bubbles detected</p>
+            </div>
+            
+            <div class="status-panel">
+                <div class="status-header">
+                    <div class="status-title">System Status</div>
+                    <div class="status-indicator" id="statusIndicator">OPTIMAL</div>
+                </div>
+                
+                <div class="sensor-data">
+                    <div class="data-item">
+                        <div class="data-label">Refrigerant Level</div>
+                        <div class="data-value" id="levelValue">100%</div>
+                    </div>
+                    <div class="data-item">
+                        <div class="data-label">Pressure</div>
+                        <div class="data-value" id="pressureValue">3.0 MPa</div>
+                    </div>
+                    <div class="data-item">
+                        <div class="data-label">Temperature</div>
+                        <div class="data-value" id="tempValue">-20°C</div>
+                    </div>
+                    <div class="data-item">
+                        <div class="data-label">Sensor Status</div>
+                        <div class="data-value" id="sensorStatus">Active</div>
+                    </div>
+                </div>
+                
+                <!-- System Details for Reset System -->
+                <div class="system-details" id="resetDetails">
+                    <div class="section-title">System Information</div>
+                    <div class="details-grid">
+                        <div class="detail-item">
+                            <div class="detail-label">Asset ID:</div>
+                            <div class="detail-value">RFR-48927</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Asset Location:</div>
+                            <div class="detail-value">Vessel "OOCL Singapore", Bay 25, Slot 01</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Generated On:</div>
+                            <div class="detail-value" id="resetTimestamp">28/10/2025 21:47:55 UTC</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Asset Health Status:</div>
+                            <div class="detail-value"><span class="optimal-status">OPTIMAL</span> 100%</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Alert Priority:</div>
+                            <div class="detail-value">None</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Remaining Useful Life (RUL):</div>
+                            <div class="detail-value">> 180 days</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Diagnosis:</div>
+                            <div class="detail-value">System Operating Optimally</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Confidence Level:</div>
+                            <div class="detail-value">100%</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- System Details for Normal Operation -->
+                <div class="system-details" id="normalDetails">
+                    <div class="section-title">System Information</div>
+                    <div class="details-grid">
+                        <div class="detail-item">
+                            <div class="detail-label">Asset ID:</div>
+                            <div class="detail-value">RFR-48927</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Asset Location:</div>
+                            <div class="detail-value">Vessel "OOCL Singapore", Bay 25, Slot 01</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Generated On:</div>
+                            <div class="detail-value" id="normalTimestamp">28/10/2025 21:47:55 UTC</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Asset Health Status:</div>
+                            <div class="detail-value"><span class="good-status">GOOD</span> 94%</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Alert Priority:</div>
+                            <div class="detail-value">None</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Remaining Useful Life (RUL):</div>
+                            <div class="detail-value">> 180 days</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Diagnosis:</div>
+                            <div class="detail-value">System Operating Normally</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Confidence Level:</div>
+                            <div class="detail-value">98%</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- System Details for Leak Detection -->
+                <div class="system-details" id="leakDetails">
+                    <div class="section-title">System Information</div>
+                    <div class="details-grid">
+                        <div class="detail-item">
+                            <div class="detail-label">Asset ID:</div>
+                            <div class="detail-value">RFR-48927</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Asset Location:</div>
+                            <div class="detail-value">Vessel "OOCL Singapore", Bay 25, Slot 01</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Generated On:</div>
+                            <div class="detail-value" id="leakTimestamp">28/10/2025 21:47:55 UTC</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Asset Health Status:</div>
+                            <div class="detail-value"><span class="degraded-status">DEGRADED</span> 35%</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Alert Priority:</div>
+                            <div class="detail-value">Urgent</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Remaining Useful Life (RUL):</div>
+                            <div class="detail-value">14 days</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Diagnosis:</div>
+                            <div class="detail-value">Active Refrigerant Leak – Low System Charge</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Confidence Level:</div>
+                            <div class="detail-value">94%</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Diagnosis Section for Leak Detection -->
+                <div class="diagnosis-section" id="leakDiagnosis">
+                    <div class="section-title">Evidence</div>
+                    <ul class="evidence-list">
+                        <li>Sight Glass Analysis: Consistent bubbling pattern detected – "BUBBLY"</li>
+                        <li>Pressure Trends: Suction pressure decreased by 15% over 72 hours</li>
+                        <li>System Performance: Compressor runtime increased by 8% to maintain setpoint</li>
+                        <li>Temperature Stability: Supply air temperature showing ±0.3°C fluctuations</li>
+                    </ul>
+                    
+                    <div class="section-title section-spacing">Recommended Actions</div>
+                    <div class="detail-label">Immediate Action:</div>
+                    <p>Monitor temperature stability closely</p>
+                    
+                    <div class="subsection-spacing">
+                        <div class="detail-label">Leak Detection Priority:</div>
+                        <p>Focus Areas:</p>
+                        <ul class="actions-list">
+                            <li>High-pressure section joints and fittings</li>
+                            <li>Compressor shaft seal and service valves</li>
+                            <li>Condenser coil connections</li>
+                            <li>Liquid line filter drier</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="subsection-spacing">
+                        <div class="detail-label">Probable Repair:</div>
+                        <ul class="actions-list">
+                            <li>Loose Fitting: Tighten to manufacturer specification</li>
+                            <li>Failed Schrader Valve: Replace valve core</li>
+                            <li>Cracked Braze Joint: Re-braze with nitrogen purge</li>
+                            <li>Faulty Shaft Seal: Replace compressor seal kit</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="subsection-spacing">
+                        <div class="detail-label">Required Parts & Tools:</div>
+                        <ul class="actions-list">
+                            <li>Parts: Schrader Valve Cores, Compressor Seal Kit, Filter Drier</li>
+                            <li>Tools: Electronic Leak Detector, Nitrogen Regulator</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="subsection-spacing">
+                        <div class="detail-label">Post-Repair Protocol:</div>
+                        <ol class="actions-list">
+                            <li>Check sight glass whether in "CLEAR" stage after recharge</li>
+                            <li>Investigate if suction and discharge pressures within normal range</li>
+                            <li>A stable air temperature supply (±0.1°C)</li>
+                            <li>If the Subcooling/Superheat is within the specified parameters</li>
+                        </ol>
+                    </div>
+                </div>
+                
+                <div class="alert-log">
+                    <div class="log-entry">
+                        <div class="log-time">12:45:23</div>
+                        <div class="log-message">System initialized. All sensors active.</div>
+                    </div>
+                    <div class="log-entry">
+                        <div class="log-time">12:47:05</div>
+                        <div class="log-message">Pressure within normal operating range.</div>
+                    </div>
+                    <div class="log-entry">
+                        <div class="log-time">12:48:41</div>
+                        <div class="log-message">Temperature stabilized at -20°C.</div>
+                    </div>
+                    <div class="log-entry" id="leakLog" style="display: none;">
+                        <div class="log-time" id="leakTime"></div>
+                        <div class="log-message" style="color: #ff4757;">ALERT: Refrigerant leak detected! Level dropping rapidly.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button id="normalBtn">Normal Operation</button>
+            <button id="leakBtn">Refrigerant Leakage</button>
+            <button id="resetBtn">Reset System</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const liquid = document.getElementById('liquid');
+            const bubbles = document.getElementById('bubbles');
+            const sensorBeam = document.getElementById('sensorBeam');
+            const leakAnimation = document.getElementById('leakAnimation');
+            const statusIndicator = document.getElementById('statusIndicator');
+            const levelValue = document.getElementById('levelValue');
+            const pressureValue = document.getElementById('pressureValue');
+            const tempValue = document.getElementById('tempValue');
+            const sensorStatus = document.getElementById('sensorStatus');
+            const leakLog = document.getElementById('leakLog');
+            const leakTime = document.getElementById('leakTime');
+            const sightGlassStatus = document.getElementById('sightGlassStatus');
+            
+            const resetDetails = document.getElementById('resetDetails');
+            const normalDetails = document.getElementById('normalDetails');
+            const leakDetails = document.getElementById('leakDetails');
+            const leakDiagnosis = document.getElementById('leakDiagnosis');
+            const resetTimestamp = document.getElementById('resetTimestamp');
+            const normalTimestamp = document.getElementById('normalTimestamp');
+            const leakTimestamp = document.getElementById('leakTimestamp');
+            
+            const normalBtn = document.getElementById('normalBtn');
+            const leakBtn = document.getElementById('leakBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            
+            // Initialize with reset state (100%)
+            setResetState();
+            
+            // Normal operation button
+            normalBtn.addEventListener('click', function() {
+                setNormalState();
+            });
+            
+            // Leak simulation button
+            leakBtn.addEventListener('click', function() {
+                simulateLeak();
+            });
+            
+            // Reset button
+            resetBtn.addEventListener('click', function() {
+                setResetState();
+            });
+            
+            function setResetState() {
+                // Set liquid level to 100% (full system)
+                liquid.style.height = '100%';
+                
+                // Reset sensor beam
+                sensorBeam.style.transform = 'scaleX(1)';
+                sensorBeam.style.background = 'rgba(46, 213, 115, 0.5)';
+                sensorBeam.style.boxShadow = '0 0 5px rgba(46, 213, 115, 0.7)';
+                
+                // Reset status indicator
+                statusIndicator.textContent = 'OPTIMAL';
+                statusIndicator.classList.remove('alert');
+                
+                // Reset values
+                levelValue.textContent = '100%';
+                pressureValue.textContent = '3.0 MPa';
+                tempValue.textContent = '-20°C';
+                sensorStatus.textContent = 'Active';
+                sightGlassStatus.textContent = 'CLEAR - No bubbles detected';
+                sightGlassStatus.style.color = '#2ed573';
+                
+                // Hide leak log
+                leakLog.style.display = 'none';
+                
+                // Remove any existing leak animations
+                leakAnimation.style.animation = 'none';
+                
+                // Clear all bubbles for reset state
+                clearBubbles();
+                
+                // Update timestamps
+                const now = new Date();
+                resetTimestamp.textContent = formatDate(now);
+                normalTimestamp.textContent = formatDate(now);
+                leakTimestamp.textContent = formatDate(now);
+                
+                // Show reset details, hide others
+                resetDetails.classList.add('active');
+                normalDetails.classList.remove('active');
+                leakDetails.classList.remove('active');
+                leakDiagnosis.classList.remove('active');
+            }
+            
+            function setNormalState() {
+                // Set liquid level to 94% (normal operation, lower than reset)
+                liquid.style.height = '94%';
+                
+                // Reset sensor beam
+                sensorBeam.style.transform = 'scaleX(1)';
+                sensorBeam.style.background = 'rgba(46, 213, 115, 0.5)';
+                sensorBeam.style.boxShadow = '0 0 5px rgba(46, 213, 115, 0.7)';
+                
+                // Reset status indicator
+                statusIndicator.textContent = 'NORMAL';
+                statusIndicator.classList.remove('alert');
+                
+                // Reset values
+                levelValue.textContent = '94%';
+                pressureValue.textContent = '2.8 MPa';
+                tempValue.textContent = '-18°C';
+                sensorStatus.textContent = 'Active';
+                sightGlassStatus.textContent = 'CLEAR - No bubbles detected';
+                sightGlassStatus.style.color = '#2ed573';
+                
+                // Hide leak log
+                leakLog.style.display = 'none';
+                
+                // Remove any existing leak animations
+                leakAnimation.style.animation = 'none';
+                
+                // Clear all bubbles for normal operation
+                clearBubbles();
+                
+                // Update timestamps
+                const now = new Date();
+                normalTimestamp.textContent = formatDate(now);
+                
+                // Show normal details, hide others
+                resetDetails.classList.remove('active');
+                normalDetails.classList.add('active');
+                leakDetails.classList.remove('active');
+                leakDiagnosis.classList.remove('active');
+            }
+            
+            function simulateLeak() {
+                // Change liquid level to 35% (much lower than normal)
+                liquid.style.height = '35%';
+                
+                // Change sensor beam to alert state
+                sensorBeam.style.transform = 'scaleX(1)';
+                sensorBeam.style.background = 'rgba(255, 71, 87, 0.5)';
+                sensorBeam.style.boxShadow = '0 0 5px rgba(255, 71, 87, 0.7)';
+                
+                // Change status indicator
+                statusIndicator.textContent = 'ALERT';
+                statusIndicator.classList.add('alert');
+                
+                // Update values
+                levelValue.textContent = '35%';
+                pressureValue.textContent = '1.2 MPa';
+                tempValue.textContent = '-5°C';
+                sensorStatus.textContent = 'Leak Detected';
+                sightGlassStatus.textContent = 'BUBBLY - Consistent bubbling pattern detected';
+                sightGlassStatus.style.color = '#ff4757';
+                
+                // Show leak log with current time
+                const now = new Date();
+                leakTime.textContent = now.toTimeString().split(' ')[0];
+                leakLog.style.display = 'block';
+                
+                // Update timestamps
+                leakTimestamp.textContent = formatDate(now);
+                
+                // Create leak animation
+                createLeakAnimation();
+                
+                // Create bubbles for leak detection
+                createBubbles(true);
+                
+                // Show leak details, hide others
+                resetDetails.classList.remove('active');
+                normalDetails.classList.remove('active');
+                leakDetails.classList.add('active');
+                leakDiagnosis.classList.add('active');
+            }
+            
+            function clearBubbles() {
+                bubbles.innerHTML = '';
+            }
+            
+            function createBubbles(intense = false) {
+                // Clear existing bubbles
+                clearBubbles();
+                
+                if (!intense) return;
+                
+                const bubbleCount = 20;
+                
+                for (let i = 0; i < bubbleCount; i++) {
+                    const bubble = document.createElement('div');
+                    bubble.classList.add('bubble');
+                    
+                    // Randomize bubble properties
+                    const size = Math.random() * 10 + 5;
+                    const left = Math.random() * 90 + 5;
+                    const duration = Math.random() * 5 + 3;
+                    const delay = Math.random() * 2;
+                    
+                    bubble.style.width = `${size}px`;
+                    bubble.style.height = `${size}px`;
+                    bubble.style.left = `${left}%`;
+                    bubble.style.animationDuration = `${duration}s`;
+                    bubble.style.animationDelay = `${delay}s`;
+                    
+                    bubbles.appendChild(bubble);
+                }
+            }
+            
+            function createLeakAnimation() {
+                // Position leak animation at a random spot in the lower part of the container
+                const left = Math.random() * 70 + 15;
+                const top = Math.random() * 30 + 65;
+                
+                leakAnimation.style.left = `${left}%`;
+                leakAnimation.style.top = `${top}%`;
+                leakAnimation.style.animation = `leak 2s infinite`;
+            }
+            
+            function formatDate(date) {
+                const day = String(date.getDate()).padStart(2, '0');
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const year = date.getFullYear();
+                const hours = String(date.getHours()).padStart(2, '0');
+                const minutes = String(date.getMinutes()).padStart(2, '0');
+                const seconds = String(date.getSeconds()).padStart(2, '0');
+                
+                return `${day}/${month}/${year} ${hours}:${minutes}:${seconds} UTC`;
+            }
+        });
+    </script>
+</body>
+</html>
